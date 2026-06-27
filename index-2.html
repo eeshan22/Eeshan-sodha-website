@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eeshan Sodha — Real Estate Law, AI & Data Privacy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0a0e17;
+      --bg-card: #0f1623;
+      --bg-elevated: #141c2e;
+      --border-subtle: rgba(148, 163, 184, 0.08);
+      --border-hover: rgba(148, 163, 184, 0.15);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.1);
+      --success: #34d399;
+      --glow: rgba(96, 165, 250, 0.15);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    #map-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100vh;
+      z-index: 0;
+    }
+    #three-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scroll-content { position: relative; z-index: 10; }
+    .hero-overlay {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(180deg, rgba(10,14,23,0.2) 0%, rgba(10,14,23,0.6) 50%, var(--bg-deep) 100%);
+    }
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 50%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 2rem;
+      font-weight: 300;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 2rem;
+      background: var(--accent-soft);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      color: var(--accent);
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .hero-cta:hover {
+      background: rgba(96, 165, 250, 0.2);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(96, 165, 250, 0.2);
+    }
+
+    .section {
+      padding: 6rem 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-header { margin-bottom: 3rem; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .section-title {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 600px;
+      line-height: 1.7;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.3), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 40px var(--glow);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 4rem 0;
+    }
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-item {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+    .stat-item:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-elevated);
+    }
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .service-card { composes: card; }
+    .service-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+    .service-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+    .service-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 1.25rem;
+    }
+    .service-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .service-tag {
+      font-size: 0.7rem;
+      padding: 0.35rem 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .service-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 1.25rem;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: gap 0.3s ease;
+    }
+    .service-link:hover { gap: 0.6rem; }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      counter-reset: step;
+    }
+    @media (min-width: 768px) {
+      .process-steps { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .process-steps { grid-template-columns: repeat(4, 1fr); }
+    }
+    .process-step {
+      position: relative;
+      padding: 2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      transition: all 0.4s ease;
+    }
+    .process-step::before {
+      counter-increment: step;
+      content: counter(step, decimal-leading-zero);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: rgba(96, 165, 250, 0.1);
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      line-height: 1;
+    }
+    .process-step:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+    }
+    .process-step h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+    .process-step p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .blog-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .blog-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .blog-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .blog-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .blog-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .blog-category {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .blog-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .blog-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+    .blog-excerpt {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .blog-content { padding: 1.5rem; }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .projects-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.03) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .project-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .project-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .project-status {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+    }
+    .status-live {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+    .status-beta {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+    .project-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+    .project-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 1.25rem;
+    }
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--accent), transparent);
+    }
+    .timeline-item {
+      position: relative;
+      padding-bottom: 2.5rem;
+      padding-left: 1.5rem;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2rem;
+      top: 0.5rem;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bg-deep);
+      border: 2px solid var(--accent);
+      transform: translateX(-4px);
+    }
+    .timeline-date {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+    }
+    .timeline-role {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+    .timeline-org {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+    .timeline-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    @media (min-width: 640px) {
+      .cert-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .cert-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .cert-item:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-elevated);
+    }
+    .cert-year {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .cert-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .faq-item:hover { border-color: var(--border-hover); }
+    .faq-question {
+      width: 100%;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+    }
+    .faq-question i {
+      transition: transform 0.3s ease;
+      color: var(--text-muted);
+    }
+    .faq-item.active .faq-question i { transform: rotate(45deg); color: var(--accent); }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+    }
+    .faq-answer-inner {
+      padding: 0 1.5rem 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .faq-item.active .faq-answer { max-height: 500px; }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+    .tech-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      transition: all 0.3s ease;
+    }
+    .tech-item:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cta-section {
+      text-align: center;
+      padding: 6rem 1.5rem;
+      background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-card) 50%, var(--bg-deep) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .cta-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .footer {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(10, 14, 23, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    .nav.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+      40% { transform: translateX(-50%) translateY(-10px); }
+      60% { transform: translateX(-50%) translateY(-5px); }
+    }
+
+    .volunteer-card {
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-top: 2rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      transition: all 0.4s ease;
+    }
+    .volunteer-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .volunteer-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(251, 191, 36, 0.05));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Three.js Background (always works, no API key needed) -->
+  <div id="map-container">
+    <canvas id="three-canvas"></canvas>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="nav" id="navbar">
+    <a href="#" class="nav-logo">Eeshan Sodha</a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Scrollable Content -->
+  <div class="scroll-content">
+
+    <!-- Hero -->
+    <section class="hero-overlay">
+      <p class="hero-subtitle" style="margin-bottom: 1rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent);">Available for Consultation</p>
+      <h1 class="hero-title">Eeshan Sodha</h1>
+      <p class="hero-subtitle">BLS LLB Graduate & Advocate. I navigate MAHARERA compliance and India's DPDP landscape while building legal-tech tools that automate agreements, consent notices, and contract workflows — all from Mumbai.</p>
+      <a href="#contact" class="hero-cta">
+        <span>Schedule a Free Consultation</span>
+        <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+      </a>
+      <div class="scroll-indicator">
+        <span>Scroll</span>
+        <i data-lucide="chevron-down" style="width:16px;height:16px;"></i>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="section" style="padding-top: 2rem;">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number" data-count="0">0</div>
+          <div class="stat-label">Legal Tech Tools Built</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="0">0</div>
+          <div class="stat-label">Tier-1 Internships</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="0">0</div>
+          <div class="stat-label">Specialised Certifications</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="0">0</div>
+          <div class="stat-label">Day Turnaround</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="section" id="services">
+      <div class="section-header">
+        <p class="section-label">Practice Areas</p>
+        <h2 class="section-title">Real Estate, RERA & Data Privacy</h2>
+        <p class="section-desc">Advising on Maharashtra RERA compliance, project registrations, agreement drafting, and dispute resolution. DPDP-ready with hands-on experience in consent frameworks, data protection notices, and statutory compliance under India's Digital Personal Data Protection Act.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card card">
+          <div class="service-icon"><i data-lucide="building-2" style="width:24px;height:24px;"></i></div>
+          <h3 class="service-title">Real Estate & RERA Compliance</h3>
+          <p class="service-desc">End-to-end MAHARERA project registration, agreement drafting under Section 18, delay interest calculations, and defect liability structuring under Section 14(3).</p>
+          <div class="service-tags">
+            <span class="service-tag">MAHARERA Registration</span>
+            <span class="service-tag">DPDP Compliance</span>
+            <span class="service-tag">Agreement Drafting</span>
+            <span class="service-tag">Dispute Resolution</span>
+            <span class="service-tag">Title Due Diligence</span>
+            <span class="service-tag">IPR & Media Law</span>
+          </div>
+          <a href="#" class="service-link">Read case studies <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></a>
+        </div>
+        <div class="service-card card">
+          <div class="service-icon"><i data-lucide="bot" style="width:24px;height:24px;"></i></div>
+          <h3 class="service-title">AI & Legal Tech Entrepreneurship</h3>
+          <p class="service-desc">Building dual-language legal tools that run offline for maximum data security. From MahaRERA agreement automation to DPDP consent notice generators — shipped fast, built to last.</p>
+          <div class="service-tags">
+            <span class="service-tag">Karaar — RERA Agreements</span>
+            <span class="service-tag">Sahmati — DPDP Notices</span>
+            <span class="service-tag">Offline-First Architecture</span>
+            <span class="service-tag">LLM Integration</span>
+            <span class="service-tag">Full-Stack Apps</span>
+            <span class="service-tag">Claude Code</span>
+          </div>
+          <a href="#" class="service-link">See the tools <i data-lucide="arrow-right" style="width:14px;height:14px;"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="section" id="process">
+      <div class="section-header">
+        <p class="section-label">How We Work</p>
+        <h2 class="section-title">From First Call to Filing</h2>
+        <p class="section-desc">A transparent, four-step process designed for speed and clarity. No hidden fees, no scope creep.</p>
+      </div>
+      <div class="process-steps">
+        <div class="process-step">
+          <h4>Book</h4>
+          <p>Pick a 30-minute slot. Share your project or legal matter in 3 quick questions.</p>
+        </div>
+        <div class="process-step">
+          <h4>Consult</h4>
+          <p>Deep-dive into your needs. I recommend the simplest solution first — legal or technical.</p>
+        </div>
+        <div class="process-step">
+          <h4>Proposal</h4>
+          <p>Three pricing options: full advance at a discount, 50/50 split, or pay-after-delivery at a premium. You choose the risk level.</p>
+        </div>
+        <div class="process-step">
+          <h4>Deliver</h4>
+          <p>Shipped in 1-2 weeks. Legal opinions, filings, or live apps — you get training and documentation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blog / Insights -->
+    <section class="section" id="insights">
+      <div class="section-header">
+        <p class="section-label">Insights</p>
+        <h2 class="section-title">Latest Writing</h2>
+        <p class="section-desc">Deep dives into real estate law, data privacy compliance, and the legal-tech stack I'm building.</p>
+      </div>
+      <div class="blog-grid">
+        <a href="#" class="blog-card">
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-category">Strategy</span>
+              <span class="blog-date">Jun 2026</span>
+            </div>
+            <h3 class="blog-title">Adapt or Extinct: Why AI is Non-Negotiable for Law Firms in 2026</h3>
+            <p class="blog-excerpt">The firms automating first will absorb the clients of those still billing by the hour. Here's the math on 15+ hours saved per week.</p>
+          </div>
+        </a>
+        <a href="#" class="blog-card">
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-category">Compliance</span>
+              <span class="blog-date">May 2026</span>
+            </div>
+            <h3 class="blog-title">The DPDP Countdown: May 2027 and What It Means for Your Business</h3>
+            <p class="blog-excerpt">India's Digital Personal Data Protection Act deadline is approaching. Most real estate developers haven't started their consent framework. Here's the checklist.</p>
+          </div>
+        </a>
+        <a href="#" class="blog-card">
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-category">Build Log</span>
+              <span class="blog-date">Apr 2026</span>
+            </div>
+            <h3 class="blog-title">Building Karaar: Automating MahaRERA Agreements at Scale</h3>
+            <p class="blog-excerpt">How I built an offline-first, dual-language tool that generates Section 18-compliant agreements for sale with delay interest calculations baked in.</p>
+          </div>
+        </a>
+        <a href="#" class="blog-card">
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-category">Build Log</span>
+              <span class="blog-date">Mar 2026</span>
+            </div>
+            <h3 class="blog-title">Sahmati: Engineering DPDP Consent Notices for the Indian Market</h3>
+            <p class="blog-excerpt">A deep dive into building a notice generator that matches the statutory compliance expectations of India's DPDP Rules — in English and Marathi.</p>
+          </div>
+        </a>
+        <a href="#" class="blog-card">
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-category">Technical</span>
+              <span class="blog-date">Feb 2026</span>
+            </div>
+            <h3 class="blog-title">This Website: A Case Study in Three.js, GSAP & Performance</h3>
+            <p class="blog-excerpt">How I built a procedural 3D Mumbai skyline with monsoon rain, interactive camera controls, and 60fps scroll animations in a single HTML file.</p>
+          </div>
+        </a>
+        <a href="#" class="blog-card">
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span class="blog-category">Practice</span>
+              <span class="blog-date">Jan 2026</span>
+            </div>
+            <h3 class="blog-title">From Satish Maneshinde's Chambers to Legal Tech: What Criminal Defence Taught Me About Product Design</h3>
+            <p class="blog-excerpt">High-stakes trial work demands zero-error systems. That same rigour is what makes legal software actually usable.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="section" id="projects">
+      <div class="section-header">
+        <p class="section-label">Featured Projects</p>
+        <h2 class="section-title">Shipped & Building</h2>
+        <p class="section-desc">Legal-tech tools and research projects built for the Indian market.</p>
+      </div>
+      <div class="projects-grid">
+        <div class="project-card">
+          <div class="project-header">
+            <div><span class="project-status status-live">Live</span></div>
+            <i data-lucide="external-link" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </div>
+          <h3 class="project-title">Karaar</h3>
+          <p class="project-desc">Automates standard MahaRERA Agreements for Sale based on transaction terms. Handles Section 18 delay interest and Section 14(3) 5-year defect liability clauses. Runs entirely offline in English and Marathi to protect developer and client data.</p>
+          <div class="project-tags">
+            <span class="service-tag">MahaRERA</span>
+            <span class="service-tag">Offline-First</span>
+            <span class="service-tag">Dual-Language</span>
+            <span class="service-tag">Section 18</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-header">
+            <div><span class="project-status status-live">Live</span></div>
+            <i data-lucide="external-link" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </div>
+          <h3 class="project-title">Sahmati</h3>
+          <p class="project-desc">Generates itemised data protection consent notices and records directly matching the statutory compliance expectations of India's DPDP Rules. Built for real estate developers collecting buyer KYC data who need audit-ready consent trails before May 2027.</p>
+          <div class="project-tags">
+            <span class="service-tag">DPDP Act</span>
+            <span class="service-tag">Consent Notices</span>
+            <span class="service-tag">Audit-Ready</span>
+            <span class="service-tag">May 2027</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-header">
+            <div><span class="project-status status-live">Live</span></div>
+            <i data-lucide="external-link" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </div>
+          <h3 class="project-title">Mumbai 3D Skyline</h3>
+          <p class="project-desc">A procedural 3D Mumbai skyline with the Bandra-Worli Sea Link, monsoon rain particles, interactive camera controls, and GSAP scroll animations — built as a single-file portfolio to demonstrate full-stack creative development.</p>
+          <div class="project-tags">
+            <span class="service-tag">Three.js</span>
+            <span class="service-tag">GSAP</span>
+            <span class="service-tag">Procedural 3D</span>
+            <span class="service-tag">WebGL</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-header">
+            <div><span class="project-status status-beta">Research</span></div>
+            <i data-lucide="external-link" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </div>
+          <h3 class="project-title">ContractGuard AI</h3>
+          <p class="project-desc">An internal research project using Claude and LangChain to flag risky clauses in sale agreements and title documents. Identifies Section 18 triggers, defect liability gaps, and ambiguous penalty structures before execution.</p>
+          <div class="project-tags">
+            <span class="service-tag">Claude</span>
+            <span class="service-tag">LangChain</span>
+            <span class="service-tag">Contract Analysis</span>
+            <span class="service-tag">Risk Flagging</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="section" id="experience">
+      <div class="section-header">
+        <p class="section-label">Career</p>
+        <h2 class="section-title">Internships & Certifications</h2>
+        <p class="section-desc">Four tier-one internships spanning civil litigation, criminal defence, real estate disputes, and apex court practice.</p>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-date">Dec 2025 — Apr 2026</div>
+          <div class="timeline-role">Legal Intern</div>
+          <div class="timeline-org">Khandelwal & Associates</div>
+          <div class="timeline-desc">Conducted legal research, due diligence, and drafting across injunctions, civil suits, and criminal matters. First exposure to end-to-end litigation workflow from filing to arguments.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Apr 2026</div>
+          <div class="timeline-role">Legal Intern</div>
+          <div class="timeline-org">Adv. Veer Kankaria (Supreme Court & Bombay High Court)</div>
+          <div class="timeline-desc">Assisted in drafting plaints and researching criminal law matters presenting before the Supreme Court of India and the Bombay High Court. Exposure to apex court procedure and senior advocate workflows.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Sept — Oct 2025</div>
+          <div class="timeline-role">Legal Intern</div>
+          <div class="timeline-org">Jain Associates</div>
+          <div class="timeline-desc">Assisted with drafting pleadings and procedural court research on civil, commercial, and real estate litigation across Mumbai's civil courts. Deep dive into property disputes and agreement enforcement.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Aug 2025</div>
+          <div class="timeline-role">Featured Intern</div>
+          <div class="timeline-org">SMS Chambers (Satish Maneshinde)</div>
+          <div class="timeline-desc">Worked directly under one of Mumbai's most prominent criminal defence lawyers, observing high-profile trials and gaining first-hand exposure to the complex workflows of the Bombay High Court's criminal justice system.</div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 4rem;">
+        <p class="section-label">Credentials</p>
+        <h2 class="section-title">Certifications</h2>
+      </div>
+      <div class="cert-grid">
+        <div class="cert-item">
+          <div class="cert-year">2025</div>
+          <div class="cert-name">IP & Music Law</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-year">2025</div>
+          <div class="cert-name">Forensic Medicine & Law</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-year">2025</div>
+          <div class="cert-name">Policy Drafting Workshop</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-year">2023-24</div>
+          <div class="cert-name">Property Transactional Law</div>
+        </div>
+      </div>
+
+      <div class="volunteer-card">
+        <div class="volunteer-icon"><i data-lucide="star" style="width:24px;height:24px;"></i></div>
+        <div>
+          <h4 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary);">MahaRERA Help Desk — BKC Real Estate Expo</h4>
+          <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; margin: 0;">Volunteered at the MahaRERA Help Desk during the BKC Real Estate Expo, handling registration and compliance queries and liaising between professionals and the general public on RERA-related matters.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="section">
+      <div class="section-header" style="text-align: center;">
+        <p class="section-label">Technology</p>
+        <h2 class="section-title">Stack</h2>
+      </div>
+      <div class="tech-stack">
+        <div class="tech-item"><i data-lucide="code-2" style="width:14px;height:14px;"></i> TypeScript</div>
+        <div class="tech-item"><i data-lucide="globe" style="width:14px;height:14px;"></i> Next.js</div>
+        <div class="tech-item"><i data-lucide="terminal" style="width:14px;height:14px;"></i> Python</div>
+        <div class="tech-item"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> Claude Code</div>
+        <div class="tech-item"><i data-lucide="brain" style="width:14px;height:14px;"></i> OpenAI</div>
+        <div class="tech-item"><i data-lucide="database" style="width:14px;height:14px;"></i> Supabase</div>
+        <div class="tech-item"><i data-lucide="table" style="width:14px;height:14px;"></i> PostgreSQL</div>
+        <div class="tech-item"><i data-lucide="workflow" style="width:14px;height:14px;"></i> n8n</div>
+        <div class="tech-item"><i data-lucide="cloud" style="width:14px;height:14px;"></i> Vercel</div>
+        <div class="tech-item"><i data-lucide="link" style="width:14px;height:14px;"></i> LangChain</div>
+        <div class="tech-item"><i data-lucide="box" style="width:14px;height:14px;"></i> Three.js</div>
+        <div class="tech-item"><i data-lucide="server" style="width:14px;height:14px;"></i> Node.js</div>
+        <div class="tech-item"><i data-lucide="palette" style="width:14px;height:14px;"></i> Tailwind</div>
+        <div class="tech-item"><i data-lucide="map" style="width:14px;height:14px;"></i> Three.js</div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="section-header">
+        <p class="section-label">FAQ</p>
+        <h2 class="section-title">Common Questions</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question">
+            Why should we work with you?
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Because I sit at a rare intersection: a BLS LLB graduate with Supreme Court and Bombay High Court exposure, who also ships legal tech tools. I don't just draft agreements — I automate them. I don't just advise on DPDP — I built Sahmati to generate compliant notices. For developers, this means faster turnaround, lower error rates, and future-proof compliance. For law firms, this means a junior lawyer who understands both the filing and the codebase.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            Why should we hire you?
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              I have four tier-one internships spanning civil litigation, criminal defence, real estate disputes, and apex court practice — including direct exposure under Satish Maneshinde at SMS Chambers. I hold certifications in IP & Music Law, Forensic Medicine, Policy Drafting, and Property Transactional Law. I have built and shipped two working legal tools (Karaar and Sahmati) before my first day of practice. I am process-obsessed, Mumbai-based, and available immediately.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            What is your pricing structure?
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Three options, all fixed-price upfront. <strong>Option A:</strong> Full advance payment at a discounted rate — best value, lowest risk for me. <strong>Option B:</strong> 50% before, 50% on delivery — standard terms, balanced risk. <strong>Option C:</strong> Pay after delivery at a premium — highest price, lowest risk for you. No hourly billing. No scope creep. Every deliverable is defined in writing before work begins.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            How fast can you deliver a MAHARERA filing?
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              With complete documentation from your side, a standard project registration can be filed within 7-10 business days. For urgent matters, I can compress this to 5 business days at a rush fee. Complex township projects requiring thorough title due diligence may take 10-14 days. I use Karaar, my own automation tool, to draft agreements in hours instead of days.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            Can you build custom legal-tech tools for my firm?
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Absolutely. I specialise in building internal tools for law firms and developers — contract analysers, compliance trackers, client onboarding portals, and AI research assistants. Everything is built offline-first where possible for data security, with dual-language support (English/Marathi) for the Mumbai market.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">
+            Do you only work with large developers?
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              No. I work with boutique builders, first-time developers, and established firms. The process scales to your project size — from a single building to a multi-phase township. My tools are designed to be affordable for small firms while robust enough for large portfolios.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="contact">
+      <h2 class="cta-title">Let's Build Something That Works.</h2>
+      <p class="cta-subtitle">30 minutes. Free. No pitch. You leave with a clear recommendation — legal, technical, or both.</p>
+      <a href="#" class="hero-cta" style="margin-bottom: 1rem;">
+        <i data-lucide="calendar" style="width:16px;height:16px;"></i>
+        <span>Book a Free Call</span>
+      </a>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">
+        Or <a href="#" style="color: var(--accent); text-decoration: none;">WhatsApp directly</a> · Replies within 2 hours · Mon-Sat, IST
+      </p>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="#">LinkedIn</a>
+        <a href="#">GitHub</a>
+        <a href="#">Twitter</a>
+        <a href="#">Email</a>
+      </div>
+      <p> 2026 Eeshan Sodha. Built with Three.js, GSAP & Tailwind.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ==========================================
+    // THREE.JS MUMBAI SKYLINE (NO API KEY NEEDED)
+    // ==========================================
+    const canvas = document.getElementById('three-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0e17);
+    scene.fog = new THREE.FogExp2(0x0a0e17, 0.0015);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 80, 200);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0x1a2332, 0.6);
+    scene.add(ambientLight);
+
+    const moonLight = new THREE.DirectionalLight(0x60a5fa, 0.4);
+    moonLight.position.set(50, 100, 50);
+    moonLight.castShadow = true;
+    scene.add(moonLight);
+
+    const cityGlow = new THREE.DirectionalLight(0xffaa44, 0.15);
+    cityGlow.position.set(-50, 20, -50);
+    scene.add(cityGlow);
+
+    // Ground plane (Arabian Sea)
+    const seaGeometry = new THREE.PlaneGeometry(800, 800, 32, 32);
+    const seaMaterial = new THREE.MeshStandardMaterial({
+      color: 0x0d1b2a,
+      roughness: 0.1,
+      metalness: 0.8,
+      transparent: true,
+      opacity: 0.9
+    });
+    const sea = new THREE.Mesh(seaGeometry, seaMaterial);
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.y = -2;
+    sea.receiveShadow = true;
+    scene.add(sea);
+
+    // Procedural Mumbai skyline
+    const buildings = new THREE.Group();
+    const buildingColors = [0x1a2332, 0x243447, 0x2d4159, 0x3d5a80, 0x1e3a5f, 0x16213e];
+
+    function createBuilding(x, z, w, d, h) {
+      const geometry = new THREE.BoxGeometry(w, h, d);
+      const material = new THREE.MeshStandardMaterial({
+        color: buildingColors[Math.floor(Math.random() * buildingColors.length)],
+        roughness: 0.7,
+        metalness: 0.3
+      });
+      const building = new THREE.Mesh(geometry, material);
+      building.position.set(x, h / 2, z);
+      building.castShadow = true;
+      building.receiveShadow = true;
+      
+      // Window lights
+      const windowRows = Math.floor(h / 4);
+      const windowCols = Math.floor(w / 3);
+      for (let row = 1; row < windowRows; row++) {
+        for (let col = 0; col < windowCols; col++) {
+          if (Math.random() > 0.6) {
+            const lightGeo = new THREE.PlaneGeometry(1.5, 1.5);
+            const lightMat = new THREE.MeshBasicMaterial({
+              color: Math.random() > 0.8 ? 0xffdd44 : 0x88ccff,
+              transparent: true,
+              opacity: 0.6 + Math.random() * 0.4
+            });
+            const light = new THREE.Mesh(lightGeo, lightMat);
+            light.position.set(
+              (col - windowCols / 2) * 2.5 + 1,
+              (row - windowRows / 2) * 4,
+              d / 2 + 0.1
+            );
+            building.add(light);
+          }
+        }
+      }
+      return building;
+    }
+
+    // Generate skyline clusters
+    // South Mumbai cluster
+    for (let i = 0; i < 40; i++) {
+      const x = (Math.random() - 0.5) * 120;
+      const z = (Math.random() - 0.5) * 80 - 20;
+      const w = 4 + Math.random() * 8;
+      const d = 4 + Math.random() * 8;
+      const h = 15 + Math.random() * 80;
+      buildings.add(createBuilding(x, z, w, d, h));
+    }
+
+    // BKC cluster
+    for (let i = 0; i < 25; i++) {
+      const x = 60 + (Math.random() - 0.5) * 40;
+      const z = (Math.random() - 0.5) * 50 - 40;
+      const w = 5 + Math.random() * 10;
+      const d = 5 + Math.random() * 10;
+      const h = 30 + Math.random() * 100;
+      buildings.add(createBuilding(x, z, w, d, h));
+    }
+
+    // Worli cluster
+    for (let i = 0; i < 20; i++) {
+      const x = -40 + (Math.random() - 0.5) * 30;
+      const z = (Math.random() - 0.5) * 40 + 30;
+      const w = 4 + Math.random() * 8;
+      const d = 4 + Math.random() * 8;
+      const h = 20 + Math.random() * 70;
+      buildings.add(createBuilding(x, z, w, d, h));
+    }
+
+    scene.add(buildings);
+
+    // Bandra-Worli Sea Link (procedural)
+    const bridgeGroup = new THREE.Group();
+    const deckGeometry = new THREE.BoxGeometry(100, 1, 6);
+    const deckMaterial = new THREE.MeshStandardMaterial({ color: 0x8899aa, roughness: 0.5, metalness: 0.5 });
+    const deck = new THREE.Mesh(deckGeometry, deckMaterial);
+    deck.position.set(-30, 25, 60);
+    bridgeGroup.add(deck);
+
+    // Towers
+    const towerGeo = new THREE.BoxGeometry(3, 50, 3);
+    const towerMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.3, metalness: 0.7 });
+    const tower1 = new THREE.Mesh(towerGeo, towerMat);
+    tower1.position.set(-60, 50, 60);
+    bridgeGroup.add(tower1);
+    const tower2 = new THREE.Mesh(towerGeo, towerMat);
+    tower2.position.set(0, 50, 60);
+    bridgeGroup.add(tower2);
+
+    // Cables
+    const cableMat = new THREE.LineBasicMaterial({ color: 0xaaaaaa, opacity: 0.5, transparent: true });
+    for (let i = -5; i <= 5; i++) {
+      const points = [
+        new THREE.Vector3(-60, 75, 60),
+        new THREE.Vector3(-60 + i * 12, 25, 60)
+      ];
+      const cableGeo = new THREE.BufferGeometry().setFromPoints(points);
+      bridgeGroup.add(new THREE.Line(cableGeo, cableMat));
+    }
+    for (let i = -5; i <= 5; i++) {
+      const points = [
+        new THREE.Vector3(0, 75, 60),
+        new THREE.Vector3(0 + i * 12, 25, 60)
+      ];
+      const cableGeo = new THREE.BufferGeometry().setFromPoints(points);
+      bridgeGroup.add(new THREE.Line(cableGeo, cableMat));
+    }
+
+    scene.add(bridgeGroup);
+
+    // Monsoon rain particles
+    const rainCount = 8000;
+    const rainGeometry = new THREE.BufferGeometry();
+    const rainPositions = new Float32Array(rainCount * 3);
+    const rainVelocities = [];
+
+    for (let i = 0; i < rainCount; i++) {
+      rainPositions[i * 3] = (Math.random() - 0.5) * 400;
+      rainPositions[i * 3 + 1] = Math.random() * 200;
+      rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 400;
+      rainVelocities.push(0.5 + Math.random() * 1.5);
+    }
+
+    rainGeometry.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainMaterial = new THREE.PointsMaterial({
+      color: 0x88aacc,
+      size: 0.3,
+      transparent: true,
+      opacity: 0.6,
+      blending: THREE.AdditiveBlending
+    });
+    const rainSystem = new THREE.Points(rainGeometry, rainMaterial);
+    scene.add(rainSystem);
+
+    // Lightning flash
+    const lightningLight = new THREE.PointLight(0xaaccff, 0, 300);
+    lightningLight.position.set(0, 150, 0);
+    scene.add(lightningLight);
+
+    // Mouse interaction
+    let mouseX = 0, mouseY = 0;
+    let targetX = 0, targetY = 0;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    // Scroll-based camera dolly
+    let scrollProgress = 0;
+    window.addEventListener('scroll', () => {
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      scrollProgress = window.scrollY / maxScroll;
+    });
+
+    // Animation loop
+    let time = 0;
+    let lightningTimer = 0;
+    let isLightning = false;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.01;
+
+      // Camera movement
+      targetX += (mouseX * 30 - targetX) * 0.02;
+      targetY += (mouseY * 10 - targetY) * 0.02;
+
+      camera.position.x = targetX + Math.sin(time * 0.3) * 20;
+      camera.position.y = 80 + targetY + Math.sin(time * 0.2) * 5;
+      camera.position.z = 200 - scrollProgress * 100;
+      camera.lookAt(0, 40, 0);
+
+      // Rain animation
+      const positions = rainSystem.geometry.attributes.position.array;
+      for (let i = 0; i < rainCount; i++) {
+        positions[i * 3 + 1] -= rainVelocities[i];
+        positions[i * 3] += Math.sin(time + i) * 0.02;
+        if (positions[i * 3 + 1] < 0) {
+          positions[i * 3 + 1] = 200;
+          positions[i * 3] = (Math.random() - 0.5) * 400;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 400;
+        }
+      }
+      rainSystem.geometry.attributes.position.needsUpdate = true;
+
+      // Lightning
+      lightningTimer += 0.01;
+      if (lightningTimer > 5 + Math.random() * 10) {
+        isLightning = true;
+        lightningTimer = 0;
+      }
+      if (isLightning) {
+        lightningLight.intensity = Math.random() * 2;
+        if (Math.random() > 0.7) {
+          isLightning = false;
+          lightningLight.intensity = 0;
+        }
+      }
+
+      // Sea shimmer
+      seaMaterial.opacity = 0.85 + Math.sin(time * 2) * 0.05;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Resize handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==========================================
+    // GSAP SCROLL ANIMATIONS
+    // ==========================================
+    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+    ScrollTrigger.create({
+      start: 'top -100',
+      onUpdate: (self) => {
+        const nav = document.getElementById('navbar');
+        if (self.direction === 1 && self.scroll() > 100) {
+          nav.classList.add('visible');
+        } else if (self.scroll() < 100) {
+          nav.classList.remove('visible');
+        }
+      }
+    });
+
+    gsap.to('.hero-title', {
+      yPercent: -30,
+      opacity: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero-overlay',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+
+    gsap.to('.hero-subtitle', {
+      yPercent: -20,
+      opacity: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero-overlay',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
+
+    const statNumbers = document.querySelectorAll('.stat-number');
+    const statTargets = [2, 4, 4, 1];
+    
+    statNumbers.forEach((stat, index) => {
+      const target = statTargets[index];
+      const suffix = index === 3 ? '' : '+';
+      
+      ScrollTrigger.create({
+        trigger: stat,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+          gsap.to(stat, {
+            innerText: target,
+            duration: 2,
+            snap: { innerText: 1 },
+            ease: 'power2.out',
+            onUpdate: function() {
+              stat.innerText = Math.round(this.targets()[0].innerText) + suffix;
+            }
+          });
+        }
+      });
+    });
+
+    gsap.utils.toArray('.section').forEach(section => {
+      gsap.from(section.querySelectorAll('.section-header > *'), {
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 80%',
+          once: true
+        }
+      });
+    });
+
+    gsap.utils.toArray('.service-card').forEach((card, i) => {
+      gsap.from(card, {
+        y: 60,
+        opacity: 0,
+        duration: 0.8,
+        delay: i * 0.15,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 85%',
+          once: true
+        }
+      });
+    });
+
+    gsap.utils.toArray('.process-step').forEach((step, i) => {
+      gsap.from(step, {
+        y: 50,
+        opacity: 0,
+        duration: 0.7,
+        delay: i * 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: step,
+          start: 'top 85%',
+          once: true
+        }
+      });
+    });
+
+    gsap.utils.toArray('.blog-card').forEach((card, i) => {
+      gsap.from(card, {
+        y: 50,
+        opacity: 0,
+        duration: 0.7,
+        delay: (i % 3) * 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 85%',
+          once: true
+        }
+      });
+    });
+
+    gsap.utils.toArray('.project-card').forEach((card, i) => {
+      gsap.from(card, {
+        y: 50,
+        opacity: 0,
+        duration: 0.7,
+        delay: i * 0.15,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 85%',
+          once: true
+        }
+      });
+    });
+
+    gsap.utils.toArray('.timeline-item').forEach((item, i) => {
+      gsap.from(item, {
+        x: -30,
+        opacity: 0,
+        duration: 0.7,
+        delay: i * 0.15,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: item,
+          start: 'top 85%',
+          once: true
+        }
+      });
+    });
+
+    document.querySelectorAll('.faq-question').forEach(button => {
+      button.addEventListener('click', () => {
+        const item = button.parentElement;
+        const isActive = item.classList.contains('active');
+        
+        document.querySelectorAll('.faq-item').forEach(faq => {
+          faq.classList.remove('active');
+        });
+        
+        if (!isActive) {
+          item.classList.add('active');
+        }
+      });
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          gsap.to(window, {
+            duration: 1,
+            scrollTo: { y: target, offsetY: 80 },
+            ease: 'power3.inOut'
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
